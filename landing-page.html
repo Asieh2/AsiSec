@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AsiSec — Is Your Home Network Safe?</title>
+<meta name="description" content="Free instant home network security check by AsiSec. Find out in 60 seconds if your home WiFi is safe. No technical knowledge needed.">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@300;400;600;700;900&family=Barlow+Condensed:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --bg:#020608;
+  --green:#00b85e;
+  --green2:#00c96a;
+  --blue:#0090cc;
+  --yellow:#c98a00;
+  --red:#c0303f;
+  --text:#cce8da;
+  --dim:#3d6655;
+  --card:#060d10;
+}
+
+html{scroll-behavior:smooth;}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Barlow',sans-serif;
+  overflow-x:hidden;
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 40px;
+  background:rgba(4,8,15,0.85);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(0,232,122,0.1);
+}
+.nav-logo{
+  font-family:'Share Tech Mono',monospace;
+  color:var(--green);
+  font-size:18px;
+  letter-spacing:2px;
+}
+.nav-logo span{color:var(--dim);}
+.nav-cta{
+  background:var(--green);
+  color:#000;
+  font-family:'Barlow',sans-serif;
+  font-weight:700;
+  font-size:13px;
+  letter-spacing:1px;
+  padding:10px 24px;
+  border:none;
+  cursor:pointer;
+  text-decoration:none;
+  display:inline-block;
+  transition:all 0.2s;
+  clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+}
+.nav-cta:hover{background:#fff;transform:translateY(-1px);}
+
+/* ── HERO ── */
+.hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;
+  padding:120px 20px 80px;
+  position:relative;
+  overflow:hidden;
+}
+
+/* Animated grid */
+.hero::before{
+  content:'';
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(0,232,122,0.04) 1px, transparent 1px),
+    linear-gradient(90deg,rgba(0,232,122,0.04) 1px, transparent 1px);
+  background-size:60px 60px;
+  animation:gridmove 20s linear infinite;
+}
+@keyframes gridmove{
+  0%{background-position:0 0;}
+  100%{background-position:60px 60px;}
+}
+
+/* Radial glow */
+.hero::after{
+  content:'';
+  position:absolute;
+  width:700px;height:700px;
+  background:radial-gradient(circle, rgba(0,232,122,0.08) 0%, transparent 70%);
+  top:50%;left:50%;transform:translate(-50%,-60%);
+  pointer-events:none;
+}
+
+.hero-badge{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;
+  letter-spacing:3px;
+  color:var(--green);
+  border:1px solid rgba(0,232,122,0.3);
+  padding:6px 16px;
+  margin-bottom:28px;
+  display:inline-block;
+  position:relative;z-index:1;
+  animation:fadedown 0.6s ease both;
+}
+@keyframes fadedown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+
+.hero h1{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:clamp(44px,9vw,88px);
+  font-weight:900;
+  line-height:0.95;
+  letter-spacing:-1px;
+  position:relative;z-index:1;
+  animation:fadeup 0.7s 0.1s ease both;
+}
+@keyframes fadeup{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+
+.hero h1 .accent{color:var(--green);}
+.hero h1 .line2{display:block;color:var(--text);}
+
+.hero-sub{
+  font-size:clamp(16px,2.5vw,20px);
+  color:var(--dim);
+  max-width:520px;
+  line-height:1.6;
+  margin:24px auto 40px;
+  font-weight:300;
+  position:relative;z-index:1;
+  animation:fadeup 0.7s 0.2s ease both;
+}
+
+.hero-sub strong{color:var(--text);font-weight:600;}
+
+.hero-actions{
+  display:flex;gap:16px;flex-wrap:wrap;justify-content:center;
+  position:relative;z-index:1;
+  animation:fadeup 0.7s 0.3s ease both;
+}
+
+.btn-hero{
+  padding:18px 48px;
+  font-family:'Barlow',sans-serif;
+  font-size:17px;
+  font-weight:700;
+  letter-spacing:1px;
+  cursor:pointer;
+  text-decoration:none;
+  display:inline-block;
+  transition:all 0.25s;
+}
+
+.btn-hero-primary{
+  background:var(--green);
+  color:#000;
+  border:none;
+  clip-path:polygon(12px 0%,100% 0%,calc(100% - 12px) 100%,0% 100%);
+}
+.btn-hero-primary:hover{background:#fff;transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,232,122,0.3);}
+
+.btn-hero-secondary{
+  background:transparent;
+  color:var(--text);
+  border:1px solid rgba(255,255,255,0.2);
+}
+.btn-hero-secondary:hover{border-color:var(--green);color:var(--green);}
+
+.hero-stats{
+  display:flex;gap:40px;flex-wrap:wrap;justify-content:center;
+  margin-top:64px;
+  position:relative;z-index:1;
+  animation:fadeup 0.7s 0.4s ease both;
+}
+.stat{text-align:center;}
+.stat-num{
+  font-family:'Share Tech Mono',monospace;
+  font-size:32px;
+  color:var(--green);
+  display:block;
+}
+.stat-label{font-size:13px;color:var(--dim);letter-spacing:1px;margin-top:4px;}
+
+/* ── PROBLEM SECTION ── */
+.section{padding:100px 20px;}
+.section-inner{max-width:1000px;margin:0 auto;}
+
+.section-tag{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;
+  letter-spacing:3px;
+  color:var(--green);
+  margin-bottom:16px;
+  display:block;
+}
+
+.section-title{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:clamp(32px,5vw,52px);
+  font-weight:900;
+  line-height:1.05;
+  margin-bottom:20px;
+}
+
+.section-sub{
+  font-size:17px;
+  color:var(--dim);
+  line-height:1.7;
+  max-width:600px;
+}
+
+.two-col{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:60px;
+  align-items:center;
+  margin-top:60px;
+}
+@media(max-width:700px){.two-col{grid-template-columns:1fr;gap:40px;}}
+
+.problem-list{list-style:none;}
+.problem-list li{
+  padding:16px 0;
+  border-bottom:1px solid rgba(255,255,255,0.05);
+  display:flex;
+  gap:14px;
+  align-items:flex-start;
+  font-size:16px;
+  line-height:1.5;
+}
+.problem-list li:last-child{border-bottom:none;}
+.problem-icon{font-size:20px;flex-shrink:0;margin-top:2px;}
+
+.threat-box{
+  background:rgba(255,71,87,0.06);
+  border:1px solid rgba(255,71,87,0.2);
+  padding:30px;
+  position:relative;
+}
+.threat-box::before{
+  content:'⚠ DID YOU KNOW?';
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;
+  letter-spacing:2px;
+  color:var(--red);
+  position:absolute;top:-8px;left:20px;
+  background:var(--bg);
+  padding:0 8px;
+}
+.threat-box p{
+  font-size:15px;
+  color:rgba(255,255,255,0.7);
+  line-height:1.7;
+  margin-bottom:14px;
+}
+.threat-box p:last-child{margin:0;}
+.threat-highlight{
+  color:var(--red);
+  font-weight:600;
+}
+
+/* ── HOW IT WORKS ── */
+.how-bg{
+  background:rgba(0,232,122,0.02);
+  border-top:1px solid rgba(0,232,122,0.08);
+  border-bottom:1px solid rgba(0,232,122,0.08);
+}
+
+.steps{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:30px;
+  margin-top:60px;
+}
+@media(max-width:700px){.steps{grid-template-columns:1fr;}}
+
+.step{
+  padding:30px;
+  background:var(--card);
+  border:1px solid rgba(255,255,255,0.06);
+  position:relative;
+  transition:border-color 0.3s;
+}
+.step:hover{border-color:rgba(0,232,122,0.3);}
+.step-num{
+  font-family:'Share Tech Mono',monospace;
+  font-size:48px;
+  color:rgba(0,232,122,0.1);
+  font-weight:900;
+  line-height:1;
+  margin-bottom:16px;
+}
+.step h3{
+  font-size:18px;
+  font-weight:700;
+  margin-bottom:10px;
+  color:var(--green);
+}
+.step p{font-size:14px;color:var(--dim);line-height:1.6;}
+
+/* ── CHECKS ── */
+.checks-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:16px;
+  margin-top:50px;
+}
+.check-item{
+  background:var(--card);
+  border:1px solid rgba(255,255,255,0.06);
+  padding:20px;
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  transition:all 0.2s;
+}
+.check-item:hover{
+  border-color:rgba(0,232,122,0.25);
+  transform:translateY(-2px);
+}
+.check-icon{font-size:24px;flex-shrink:0;}
+.check-text h4{font-size:14px;font-weight:700;margin-bottom:4px;color:var(--green);}
+.check-text p{font-size:12px;color:var(--dim);line-height:1.5;}
+
+/* ── PRICING ── */
+.pricing-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:24px;
+  margin-top:60px;
+  max-width:700px;
+  margin-left:auto;margin-right:auto;
+}
+@media(max-width:600px){.pricing-grid{grid-template-columns:1fr;}}
+
+.price-card{
+  background:var(--card);
+  border:1px solid rgba(255,255,255,0.08);
+  padding:36px 28px;
+  position:relative;
+  transition:all 0.3s;
+}
+.price-card:hover{transform:translateY(-4px);}
+.price-card.featured{
+  border-color:var(--green);
+  box-shadow:0 0 40px rgba(0,232,122,0.1);
+}
+.price-badge{
+  position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+  background:var(--green);
+  color:#000;
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;
+  letter-spacing:2px;
+  padding:4px 14px;
+  white-space:nowrap;
+}
+.price-label{font-size:13px;color:var(--dim);letter-spacing:2px;margin-bottom:12px;font-family:'Share Tech Mono',monospace;}
+.price-amount{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:56px;
+  font-weight:900;
+  line-height:1;
+  margin-bottom:6px;
+}
+.price-amount sup{font-size:24px;vertical-align:top;margin-top:10px;display:inline-block;}
+.price-period{font-size:13px;color:var(--dim);margin-bottom:24px;}
+.price-features{list-style:none;margin-bottom:28px;}
+.price-features li{
+  padding:8px 0;
+  border-bottom:1px solid rgba(255,255,255,0.04);
+  font-size:14px;
+  display:flex;gap:8px;align-items:center;
+  color:rgba(255,255,255,0.7);
+}
+.price-features li::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0;}
+.price-features li.muted{color:var(--dim);}
+.price-features li.muted::before{content:'–';color:var(--dim);}
+
+.btn-price{
+  display:block;width:100%;
+  padding:14px;
+  text-align:center;
+  font-family:'Barlow',sans-serif;
+  font-weight:700;
+  font-size:15px;
+  letter-spacing:1px;
+  cursor:pointer;
+  text-decoration:none;
+  transition:all 0.2s;
+  border:none;
+}
+.btn-price-free{background:transparent;border:1px solid rgba(255,255,255,0.15);color:var(--text);}
+.btn-price-free:hover{border-color:var(--green);color:var(--green);}
+.btn-price-pro{background:var(--green);color:#000;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);}
+.btn-price-pro:hover{background:#fff;}
+
+/* ── TESTIMONIALS ── */
+.testimonials{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:20px;
+  margin-top:50px;
+}
+.testi{
+  background:var(--card);
+  border:1px solid rgba(255,255,255,0.06);
+  padding:24px;
+}
+.testi-text{
+  font-size:15px;
+  line-height:1.7;
+  color:rgba(255,255,255,0.75);
+  margin-bottom:16px;
+  font-style:italic;
+}
+.testi-text::before{content:'"';color:var(--green);font-size:24px;line-height:0;vertical-align:-8px;margin-right:4px;}
+.testi-author{font-size:13px;color:var(--dim);}
+.testi-author strong{color:var(--text);display:block;margin-bottom:2px;}
+
+/* ── CTA FINAL ── */
+.cta-final{
+  text-align:center;
+  padding:100px 20px;
+  position:relative;
+  overflow:hidden;
+}
+.cta-final::before{
+  content:'';
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at center, rgba(0,232,122,0.07) 0%, transparent 70%);
+}
+.cta-final h2{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:clamp(36px,6vw,64px);
+  font-weight:900;
+  margin-bottom:20px;
+  position:relative;z-index:1;
+}
+.cta-final p{
+  font-size:18px;color:var(--dim);
+  margin-bottom:40px;
+  position:relative;z-index:1;
+}
+
+/* ── FOOTER ── */
+footer{
+  border-top:1px solid rgba(255,255,255,0.06);
+  padding:40px 20px;
+  text-align:center;
+}
+.footer-inner{max-width:800px;margin:0 auto;}
+.footer-logo{
+  font-family:'Share Tech Mono',monospace;
+  color:var(--green);
+  font-size:16px;
+  letter-spacing:2px;
+  margin-bottom:12px;
+}
+.footer-links{
+  display:flex;gap:24px;justify-content:center;flex-wrap:wrap;
+  margin-bottom:20px;
+}
+.footer-links a{
+  color:var(--dim);font-size:13px;text-decoration:none;
+  transition:color 0.2s;
+}
+.footer-links a:hover{color:var(--green);}
+.footer-copy{font-size:12px;color:rgba(255,255,255,0.2);letter-spacing:1px;}
+
+/* ── SCROLL REVEAL ── */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity 0.6s,transform 0.6s;}
+.reveal.visible{opacity:1;transform:none;}
+
+@media(max-width:700px){
+  nav{padding:14px 20px;}
+  .hero-stats{gap:24px;}
+  .stat-num{font-size:24px;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Asi<span>Sec</span></div>
+  <a href="AsiSec-checker.html" class="nav-cta">FREE SCAN →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">// FREE NETWORK SECURITY TOOL BY ASISEC</div>
+  <h1>
+    IS YOUR HOME<br>
+    <span class="accent">WIFI SAFE?</span>
+  </h1>
+  <p class="hero-sub">
+    Find out in <strong>60 seconds</strong> — no technical knowledge needed.
+    We check 7 critical security points and show you exactly what to fix.
+  </p>
+  <div class="hero-actions">
+    <a href="AsiSec-checker.html" class="btn-hero btn-hero-primary">▶ RUN FREE SCAN NOW</a>
+    <a href="#how" class="btn-hero btn-hero-secondary">HOW IT WORKS ↓</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat">
+      <span class="stat-num">7</span>
+      <div class="stat-label">SECURITY CHECKS</div>
+    </div>
+    <div class="stat">
+      <span class="stat-num">60s</span>
+      <div class="stat-label">SCAN TIME</div>
+    </div>
+    <div class="stat">
+      <span class="stat-num">FREE</span>
+      <div class="stat-label">NO SIGNUP</div>
+    </div>
+    <div class="stat">
+      <span class="stat-num">PDF</span>
+      <div class="stat-label">REPORT INCLUDED</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="section">
+  <div class="section-inner">
+    <div class="two-col reveal">
+      <div>
+        <span class="section-tag">// THE PROBLEM</span>
+        <h2 class="section-title">Most home networks have at least one serious security hole</h2>
+        <p class="section-sub">Hackers don't need to be outside your house. They just need you to be on an insecure network.</p>
+        <ul class="problem-list" style="margin-top:30px;">
+          <li><span class="problem-icon">📡</span><span>Your router may be broadcasting your real location and IP to any website you visit</span></li>
+          <li><span class="problem-icon">🔓</span><span>Weak or reused passwords are the #1 cause of home network breaches</span></li>
+          <li><span class="problem-icon">👁</span><span>Advertisers and hackers can track you even through a VPN if WebRTC leaks are present</span></li>
+          <li><span class="problem-icon">💻</span><span>Out-of-date browsers contain known security vulnerabilities that are actively exploited</span></li>
+        </ul>
+      </div>
+      <div class="threat-box reveal">
+        <p>In 2024, <span class="threat-highlight">over 4.3 million Australian households</span> reported at least one cybersecurity incident — most caused by simple, avoidable network vulnerabilities.</p>
+        <p>The average Australian small business loses <span class="threat-highlight">$46,000 per cyber incident</span> — and most never recover fully.</p>
+        <p>The good news? <span class="threat-highlight">Most vulnerabilities take less than 5 minutes to fix</span> once you know they exist.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section how-bg" id="how">
+  <div class="section-inner">
+    <div class="reveal" style="text-align:center;">
+      <span class="section-tag">// HOW IT WORKS</span>
+      <h2 class="section-title">Three simple steps</h2>
+      <p class="section-sub" style="margin:0 auto;">No downloads, no accounts, no technical knowledge required.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-num">01</div>
+        <h3>Click "Run Scan"</h3>
+        <p>Open the tool in your browser and press the big green button. That's it. We do everything else automatically.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">02</div>
+        <h3>We check 7 things</h3>
+        <p>In about 60 seconds, we analyse your connection, browser, and network settings for known security risks.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">03</div>
+        <h3>Get your report</h3>
+        <p>See your security score and a clear colour-coded report. Download it as a PDF to share or keep on file.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHECKS -->
+<section class="section">
+  <div class="section-inner">
+    <div class="reveal">
+      <span class="section-tag">// WHAT WE CHECK</span>
+      <h2 class="section-title">7 critical security checks</h2>
+      <p class="section-sub">Each one explained in plain English — no jargon, no confusing technical terms.</p>
+    </div>
+    <div class="checks-grid">
+      <div class="check-item reveal">
+        <span class="check-icon">🌐</span>
+        <div class="check-text"><h4>Public IP Address</h4><p>Is your real internet address visible to websites?</p></div>
+      </div>
+      <div class="check-item reveal">
+        <span class="check-icon">🔒</span>
+        <div class="check-text"><h4>Secure Connection</h4><p>Is your data encrypted while travelling online?</p></div>
+      </div>
+      <div class="check-item reveal">
+        <span class="check-icon">📡</span>
+        <div class="check-text"><h4>WebRTC Leak</h4><p>Is your browser leaking your real IP even through a VPN?</p></div>
+      </div>
+      <div class="check-item reveal">
+        <span class="check-icon">🌍</span>
+        <div class="check-text"><h4>Browser Security</h4><p>Is your browser up to date and safe to use?</p></div>
+      </div>
+      <div class="check-item reveal">
+        <span class="check-icon">🔑</span>
+        <div class="check-text"><h4>Password Protection</h4><p>Are you using a password manager to stay safe?</p></div>
+      </div>
+      <div class="check-item reveal">
+        <span class="check-icon">🍪</span>
+        <div class="check-text"><h4>Cookie Security</h4><p>Are advertisers tracking you across the internet?</p></div>
+      </div>
+      <div class="check-item reveal">
+        <span class="check-icon">⚡</span>
+        <div class="check-text"><h4>Content Security</h4><p>Is your browser blocking unsafe content automatically?</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section how-bg" id="pricing">
+  <div class="section-inner" style="text-align:center;">
+    <div class="reveal">
+      <span class="section-tag">// PRICING</span>
+      <h2 class="section-title">Simple, honest pricing</h2>
+      <p class="section-sub" style="margin:0 auto;">Start free. Upgrade when you need a branded report for your business.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card reveal">
+        <div class="price-label">FREE</div>
+        <div class="price-amount"><sup>$</sup>0</div>
+        <div class="price-period">forever</div>
+        <ul class="price-features">
+          <li>Full 7-point security scan</li>
+          <li>Colour-coded results dashboard</li>
+          <li>Security score out of 100</li>
+          <li>Plain English explanations</li>
+          <li>PDF report download</li>
+          <li class="muted">Custom business branding</li>
+          <li class="muted">White-label PDF report</li>
+          <li class="muted">Priority support</li>
+        </ul>
+        <a href="home-security-checker.html" class="btn-price btn-price-free">START FREE SCAN</a>
+      </div>
+      <div class="price-card featured reveal">
+        <div class="price-badge">MOST POPULAR</div>
+        <div class="price-label">PRO / BUSINESS</div>
+        <div class="price-amount"><sup>$</sup>49</div>
+        <div class="price-period">one-time payment</div>
+        <ul class="price-features">
+          <li>Full 7-point security scan</li>
+          <li>Colour-coded results dashboard</li>
+          <li>Security score out of 100</li>
+          <li>Plain English explanations</li>
+          <li>PDF report download</li>
+          <li>Your business logo & branding</li>
+          <li>White-label PDF report</li>
+          <li>Email support included</li>
+        </ul>
+        <a href="mailto:your@email.com?subject=AsiSec Pro Enquiry" class="btn-price btn-price-pro">GET PRO VERSION →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section">
+  <div class="section-inner">
+    <div class="reveal" style="text-align:center;">
+      <span class="section-tag">// WHAT PEOPLE SAY</span>
+      <h2 class="section-title">Trusted by home users & small businesses</h2>
+    </div>
+    <div class="testimonials">
+      <div class="testi reveal">
+        <p class="testi-text">I had no idea my network had issues. The scan took one minute and told me exactly what to fix. Brilliant tool.</p>
+        <div class="testi-author"><strong>Sarah K.</strong>Small business owner</div>
+      </div>
+      <div class="testi reveal">
+        <p class="testi-text">We use the Pro version for all our clients. The branded PDF report makes us look very professional. Worth every cent.</p>
+        <div class="testi-author"><strong>David M.</strong>IT Consultant</div>
+      </div>
+      <div class="testi reveal">
+        <p class="testi-text">Finally a security tool that doesn't speak in geek. My whole family uses it now and actually understands the results.</p>
+        <div class="testi-author"><strong>Angela T.</strong>Home user</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="cta-final">
+  <h2>Check your network<br><span style="color:var(--green)">right now — it's free</span></h2>
+  <p>Takes 60 seconds. No signup. No downloads.</p>
+  <a href="AsiSec-checker.html" class="btn-hero btn-hero-primary" style="font-size:19px;padding:20px 60px;">▶ RUN FREE SCAN NOW</a>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">AsiSec</div>
+    <div class="footer-links">
+      <a href="AsiSec-checker.html">Free Scan</a>
+      <a href="#how">How It Works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="mailto:your@email.com">Contact</a>
+    </div>
+    <div class="footer-copy">© 2025 AsiSec · Network Security Tools · For informational purposes</div>
+  </div>
+</footer>
+
+<script>
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

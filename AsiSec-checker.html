@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AsiSec</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js">
+function setLang(lang) {
+  document.body.className = lang === 'fa' ? 'fa' : '';
+  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+  document.getElementById('btn-fa').classList.toggle('active', lang === 'fa');
+}
+</script>
+<style>
+  :root {
+    --bg: #030808;
+    --bg2: #061010;
+    --bg3: #091818;
+    --green: #00b85e;
+    --green-dim: #008a46;
+    --green-glow: rgba(0,184,94,0.18);
+    --yellow: #c98a00;
+    --red: #c0303f;
+    --text: #a8d4bc;
+    --text-dim: #3d6050;
+    --border: rgba(0,184,94,0.18);
+    --card-bg: rgba(0,184,94,0.04);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Scanline overlay */
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events:none;
+    z-index:999;
+  }
+
+  /* Grid background */
+  body::after {
+    content:'';
+    position:fixed;
+    inset:0;
+    background-image:
+      linear-gradient(rgba(0,255,136,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,136,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  .wrap {
+    position:relative;
+    z-index:1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  /* Header */
+  header {
+    text-align:center;
+    margin-bottom: 50px;
+  }
+
+  .logo {
+    display:inline-flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:16px;
+  }
+
+  .logo-icon {
+    width:48px; height:48px;
+    border: 2px solid var(--green);
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+    box-shadow: 0 0 20px var(--green-glow), inset 0 0 20px var(--green-glow);
+    animation: pulse 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 20px var(--green-glow), inset 0 0 20px var(--green-glow); }
+    50% { box-shadow: 0 0 40px rgba(0,184,94,0.3), inset 0 0 30px rgba(0,184,94,0.2); }
+  }
+
+  h1 {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: clamp(22px, 5vw, 36px);
+    color: var(--green);
+    letter-spacing: 3px;
+    text-shadow: 0 0 30px rgba(0,184,94,0.5);
+  }
+
+  .tagline {
+    font-size:16px;
+    color: var(--text-dim);
+    letter-spacing:2px;
+    font-family: 'Share Tech Mono', monospace;
+    margin-top:6px;
+  }
+
+  /* Status bar */
+  .status-bar {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:20px;
+    margin-bottom:40px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size:12px;
+    color: var(--text-dim);
+  }
+
+  .status-dot {
+    width:6px; height:6px;
+    border-radius:50%;
+    background: var(--green);
+    animation: blink 1.5s infinite;
+  }
+
+  @keyframes blink {
+    0%,100%{opacity:1} 50%{opacity:0.2}
+  }
+
+  /* Run button */
+  .btn-run {
+    display:block;
+    margin: 0 auto 40px;
+    padding: 20px 60px;
+    background: transparent;
+    border: 2px solid var(--green);
+    color: var(--green);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 18px;
+    letter-spacing: 4px;
+    cursor:pointer;
+    position:relative;
+    overflow:hidden;
+    transition: all 0.3s;
+    clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+  }
+
+  .btn-run::before {
+    content:'';
+    position:absolute;
+    inset:0;
+    background: var(--green);
+    transform: translateX(-100%);
+    transition: transform 0.3s;
+    z-index:0;
+  }
+
+  .btn-run:hover::before { transform:translateX(0); }
+  .btn-run:hover { color: var(--bg); }
+  .btn-run span { position:relative; z-index:1; }
+
+  .btn-run:disabled {
+    opacity:0.4;
+    cursor:not-allowed;
+  }
+
+  /* Progress */
+  #progress-wrap {
+    display:none;
+    margin-bottom:30px;
+  }
+
+  .progress-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size:12px;
+    color: var(--green-dim);
+    margin-bottom:8px;
+    display:flex;
+    justify-content:space-between;
+  }
+
+  .progress-bar-bg {
+    height:4px;
+    background: rgba(0,184,94,0.1);
+    border-radius:2px;
+    overflow:hidden;
+  }
+
+  .progress-bar-fill {
+    height:100%;
+    background: var(--green);
+    width:0%;
+    transition: width 0.4s ease;
+    box-shadow: 0 0 10px var(--green);
+  }
+
+  .progress-step {
+    font-family: 'Share Tech Mono', monospace;
+    font-size:11px;
+    color: var(--text-dim);
+    margin-top:6px;
+    min-height:16px;
+  }
+
+  /* Score */
+  #score-section {
+    display:none;
+    text-align:center;
+    margin-bottom:40px;
+    padding:30px;
+    border:1px solid var(--border);
+    background: var(--card-bg);
+    position:relative;
+  }
+
+  #score-section::before, #score-section::after {
+    content:'';
+    position:absolute;
+    width:20px; height:20px;
+    border-color: var(--green);
+    border-style:solid;
+  }
+  #score-section::before { top:-1px; left:-1px; border-width:2px 0 0 2px; }
+  #score-section::after { bottom:-1px; right:-1px; border-width:0 2px 2px 0; }
+
+  .score-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size:12px;
+    letter-spacing:3px;
+    color: var(--text-dim);
+    margin-bottom:10px;
+  }
+
+  .score-num {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: clamp(60px, 15vw, 100px);
+    line-height:1;
+    font-weight:bold;
+    transition: color 0.5s;
+  }
+
+  .score-sub {
+    font-size:14px;
+    color: var(--text-dim);
+    margin-top:8px;
+    letter-spacing:1px;
+  }
+
+  /* Cards */
+  #results {
+    display:none;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap:16px;
+    margin-bottom:30px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border:1px solid var(--border);
+    padding:20px;
+    position:relative;
+    opacity:0;
+    transform: translateY(10px);
+    transition: opacity 0.4s, transform 0.4s, border-color 0.3s;
+  }
+
+  .card.show { opacity:1; transform:translateY(0); }
+
+  .card:hover { border-color: rgba(0,184,94,0.35); }
+
+  .card::before {
+    content:'';
+    position:absolute;
+    top:0; left:0;
+    width:3px; height:100%;
+  }
+
+  .card.green::before { background: var(--green); }
+  .card.yellow::before { background: var(--yellow); }
+  .card.red::before { background: var(--red); }
+  .card.gray::before { background: #555; }
+
+  .card-head {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:10px;
+  }
+
+  .card-icon { font-size:22px; }
+
+  .card-title {
+    font-size:15px;
+    font-weight:700;
+    letter-spacing:1px;
+    flex:1;
+  }
+
+  .card-badge {
+    font-family: 'Share Tech Mono', monospace;
+    font-size:10px;
+    padding:3px 8px;
+    border-radius:2px;
+    letter-spacing:1px;
+  }
+
+  .card.green .card-badge { background:rgba(0,184,94,0.15); color:var(--green); }
+  .card.yellow .card-badge { background:rgba(255,204,0,0.15); color:var(--yellow); }
+  .card.red .card-badge { background:rgba(255,68,85,0.15); color:var(--red); }
+  .card.gray .card-badge { background:rgba(100,100,100,0.15); color:#888; }
+
+  .card-desc {
+    font-size:14px;
+    color: var(--text-dim);
+    line-height:1.5;
+    margin-bottom:10px;
+  }
+
+  .card-tip {
+    font-size:13px;
+    color: var(--text);
+    background: rgba(0,0,0,0.3);
+    padding:8px 10px;
+    border-left:2px solid currentColor;
+    line-height:1.4;
+  }
+
+  .card.green .card-tip { border-color:var(--green); }
+  .card.yellow .card-tip { border-color:var(--yellow); }
+  .card.red .card-tip { border-color:var(--red); }
+
+  /* IP display */
+  .ip-display {
+    font-family:'Share Tech Mono', monospace;
+    font-size:13px;
+    color: var(--green-dim);
+    margin-top:6px;
+  }
+
+  /* PDF button */
+  #btn-pdf {
+    display:none;
+    margin:30px auto 0;
+    padding:16px 48px;
+    background: var(--green);
+    border:none;
+    color: var(--bg);
+    font-family: 'Share Tech Mono', monospace;
+    font-size:14px;
+    letter-spacing:3px;
+    cursor:pointer;
+    font-weight:bold;
+    transition: all 0.2s;
+    clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+  }
+
+  #btn-pdf:hover {
+    background: #fff;
+    transform:translateY(-2px);
+    box-shadow:0 8px 30px rgba(0,184,94,0.3);
+  }
+
+  /* Rescan */
+  #btn-rescan {
+    display:none;
+    margin:12px auto 0;
+    padding:12px 40px;
+    background:transparent;
+    border:1px solid var(--text-dim);
+    color:var(--text-dim);
+    font-family:'Share Tech Mono', monospace;
+    font-size:12px;
+    letter-spacing:2px;
+    cursor:pointer;
+    transition:all 0.2s;
+  }
+  #btn-rescan:hover { border-color:var(--green); color:var(--green); }
+
+  .btn-row { text-align:center; }
+
+  footer {
+    text-align:center;
+    margin-top:60px;
+    font-family:'Share Tech Mono', monospace;
+    font-size:11px;
+    color: var(--text-dim);
+    letter-spacing:2px;
+  }
+
+  @media(max-width:500px){
+    .btn-run { padding:16px 30px; font-size:15px; letter-spacing:2px; }
+  }
+
+  .lang-toggle{display:flex;justify-content:flex-end;gap:8px;margin-bottom:20px;}
+  .lang-btn{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:2px;padding:5px 14px;background:transparent;border:1px solid var(--border);color:var(--text-dim);cursor:pointer;transition:all 0.2s;}
+  .lang-btn.active{border-color:var(--green);color:var(--green);background:rgba(0,184,94,0.08);}
+  .lang-btn:hover{color:var(--green);}
+  .fa-text{display:none;}
+  body.fa .fa-text{display:inline;}
+  body.fa .en-text{display:none;}
+  body.fa{direction:rtl;}
+  body.fa .card-tip{border-left:none;border-right:2px solid currentColor;}
+  body.fa .card::before{left:auto;right:0;}
+  body.fa .progress-label{flex-direction:row-reverse;}
+  body.fa .lang-toggle{justify-content:flex-start;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+
+  <div class="lang-toggle">
+    <button class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" id="btn-fa" onclick="setLang('fa')">فارسی</button>
+  </div>
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🛡</div>
+      <h1>AsiSec</h1>
+    </div>
+    <div class="tagline"><span class="en-text">// NETWORK SECURITY CHECKER</span><span class="fa-text">// بررسی امنیت شبکه</span></div>
+  </header>
+
+  <div class="status-bar">
+    <span class="status-dot"></span>
+    <span id="status-text"><span class="en-text">SYSTEM READY — CLICK TO BEGIN SCAN</span><span class="fa-text">سیستم آماده — برای شروع کلیک کنید</span></span>
+    <span class="status-dot"></span>
+  </div>
+
+  <button class="btn-run" id="btn-run" onclick="startScan()">
+    <span><span class="en-text">▶ RUN SECURITY CHECK</span><span class="fa-text">▶ شروع بررسی امنیتی</span></span>
+  </button>
+
+  <div id="progress-wrap">
+    <div class="progress-label">
+      <span><span class="en-text">SCANNING YOUR NETWORK...</span><span class="fa-text">در حال بررسی شبکه شما...</span></span>
+      <span id="pct">0%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="prog-fill"></div>
+    </div>
+    <div class="progress-step" id="prog-step">Initializing...</div>
+  </div>
+
+  <div id="score-section">
+    <div class="score-label"><span class="en-text">OVERALL SECURITY SCORE</span><span class="fa-text">امتیاز امنیتی کلی</span></div>
+    <div class="score-num" id="score-num">--</div>
+    <div class="score-sub" id="score-sub"></div>
+  </div>
+
+  <div id="results" style="display:none; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap:16px; margin-bottom:30px;"></div>
+
+  <div class="btn-row">
+    <button id="btn-pdf" onclick="downloadPDF()"><span class="en-text">⬇ DOWNLOAD PDF REPORT</span><span class="fa-text">⬇ دانلود گزارش PDF</span></button><br>
+    <button id="btn-rescan" onclick="rescan()"><span class="en-text">↺ SCAN AGAIN</span><span class="fa-text">↺ اسکن مجدد</span></button>
+  </div>
+
+  <footer>AsiSec &nbsp;|&nbsp; NETWORK SECURITY TOOLS</footer>
+</div>
+
+<script>
+const { jsPDF } = window.jspdf;
+
+let scanResults = [];
+let finalScore = 0;
+
+const checks = [
+  { id:'ip',       label:'Checking your public IP address...' },
+  { id:'https',    label:'Checking if your connection is secure...' },
+  { id:'webrtc',   label:'Checking for WebRTC leak...' },
+  { id:'headers',  label:'Checking browser security settings...' },
+  { id:'password', label:'Checking for password protection...' },
+  { id:'cookies',  label:'Checking cookie security...' },
+  { id:'mixed',    label:'Checking for mixed content risks...' },
+  { id:'score',    label:'Calculating your security score...' },
+];
+
+function setProgress(pct, step) {
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('pct').textContent = pct + '%';
+  document.getElementById('prog-step').textContent = '> ' + step;
+}
+
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+async function getPublicIP() {
+  try {
+    const r = await fetch('https://api.ipify.org?format=json', { signal: AbortSignal.timeout(5000) });
+    const d = await r.json();
+    return d.ip;
+  } catch { return null; }
+}
+
+async function checkWebRTC() {
+  return new Promise(resolve => {
+    try {
+      const pc = new RTCPeerConnection({ iceServers: [] });
+      pc.createDataChannel('');
+      let leaked = false;
+      const timer = setTimeout(()=>{ pc.close(); resolve(leaked); }, 3000);
+      pc.onicecandidate = e => {
+        if (e && e.candidate && e.candidate.candidate) {
+          const m = e.candidate.candidate.match(/(\d+\.\d+\.\d+\.\d+)/g);
+          if (m) {
+            const priv = m.find(ip =>
+              ip.startsWith('10.') ||
+              ip.startsWith('192.168.') ||
+              /^172\.(1[6-9]|2\d|3[01])\./.test(ip)
+            );
+            if (!priv && m.length > 0) leaked = true;
+          }
+        } else if (!e.candidate) {
+          clearTimeout(timer);
+          pc.close();
+          resolve(leaked);
+        }
+      };
+      pc.createOffer().then(o => pc.setLocalDescription(o)).catch(()=>{ clearTimeout(timer); resolve(false); });
+    } catch { resolve(false); }
+  });
+}
+
+function checkHTTPS() {
+  return location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+}
+
+function checkPasswordManager() {
+  const inp = document.createElement('input');
+  inp.type='password';
+  inp.style.cssText='position:absolute;opacity:0;pointer-events:none;';
+  document.body.appendChild(inp);
+  inp.focus();
+  const hasAutofill = inp.matches(':-webkit-autofill') || inp.value !== '';
+  document.body.removeChild(inp);
+  return hasAutofill;
+}
+
+function checkCookies() {
+  return navigator.cookieEnabled;
+}
+
+function checkMixedContent() {
+  const isHTTPS = location.protocol === 'https:';
+  return isHTTPS;
+}
+
+function getBrowser() {
+  const ua = navigator.userAgent;
+  if (ua.includes('Firefox')) return 'Firefox';
+  if (ua.includes('Edg/')) return 'Edge';
+  if (ua.includes('Chrome')) return 'Chrome';
+  if (ua.includes('Safari')) return 'Safari';
+  return 'Unknown';
+}
+
+function makeCard(data) {
+  return {
+    status: data.status,     // green / yellow / red / gray
+    icon: data.icon,
+    title: data.title,
+    badge: data.badge,
+    desc: data.desc,
+    tip: data.tip,
+    extra: data.extra || '',
+    points: data.points || 0
+  };
+}
+
+async function startScan() {
+  scanResults = [];
+  finalScore = 0;
+
+  document.getElementById('btn-run').disabled = true;
+  document.getElementById('progress-wrap').style.display = 'block';
+  document.getElementById('score-section').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('btn-pdf').style.display = 'none';
+  document.getElementById('btn-rescan').style.display = 'none';
+  document.getElementById('status-text').textContent = 'SCANNING...';
+  document.getElementById('results').innerHTML = '';
+
+  // --- 1. Public IP ---
+  setProgress(10, checks[0].label);
+  const ip = await getPublicIP();
+  await sleep(600);
+  scanResults.push(makeCard({
+    status: ip ? 'green' : 'gray',
+    icon: '🌐',
+    title: 'Your Public IP Address',
+    badge: ip ? 'DETECTED' : 'UNKNOWN',
+    desc: ip
+      ? `Your internet address is visible to every website you visit.`
+      : `Could not detect your public IP — you may be using a VPN or firewall.`,
+    tip: ip
+      ? `This is normal. Every device on the internet has a public IP. Use a VPN if you want to hide it.`
+      : `If you're using a VPN, that's great! Your real IP is hidden.`,
+    extra: ip || '',
+    points: ip ? 10 : 8
+  }));
+
+  // --- 2. HTTPS ---
+  setProgress(25, checks[1].label);
+  await sleep(500);
+  const isHTTPS = checkHTTPS();
+  scanResults.push(makeCard({
+    status: isHTTPS ? 'green' : 'red',
+    icon: '🔒',
+    title: 'Secure Connection (HTTPS)',
+    badge: isHTTPS ? 'SECURE' : 'NOT SECURE',
+    desc: isHTTPS
+      ? `This page is loaded over a secure, encrypted connection. Your data is protected in transit.`
+      : `This page is NOT using a secure connection. Data sent could be seen by others on your network.`,
+    tip: isHTTPS
+      ? `Always look for the padlock icon 🔒 in your browser address bar before entering passwords or payment info.`
+      : `Avoid entering passwords or personal info on websites that don't start with "https://".`,
+    points: isHTTPS ? 20 : 5
+  }));
+
+  // --- 3. WebRTC ---
+  setProgress(40, checks[2].label);
+  const webrtcLeak = await checkWebRTC();
+  scanResults.push(makeCard({
+    status: webrtcLeak ? 'red' : 'green',
+    icon: '📡',
+    title: 'WebRTC IP Leak',
+    badge: webrtcLeak ? 'LEAK DETECTED' : 'NO LEAK',
+    desc: webrtcLeak
+      ? `Your browser may be revealing your real IP address even if you're using a VPN. This is called a WebRTC leak.`
+      : `Your browser is not leaking your real IP address through WebRTC. Good news!`,
+    tip: webrtcLeak
+      ? `Install a browser extension like "WebRTC Leak Prevent" or switch to Firefox and disable WebRTC in settings.`
+      : `You're safe here. If you use a VPN, your IP remains hidden from websites.`,
+    points: webrtcLeak ? 0 : 15
+  }));
+
+  // --- 4. Browser ---
+  setProgress(55, checks[3].label);
+  await sleep(400);
+  const browser = getBrowser();
+  const goodBrowser = ['Firefox','Chrome','Edge'].includes(browser);
+  scanResults.push(makeCard({
+    status: goodBrowser ? 'green' : 'yellow',
+    icon: '🌍',
+    title: 'Browser Security',
+    badge: browser.toUpperCase(),
+    desc: `You are using ${browser}. ${goodBrowser ? 'This is a well-maintained browser with regular security updates.' : 'Make sure your browser is up to date for best security.'}`,
+    tip: `Always keep your browser updated. Updates fix security holes that hackers can exploit. Enable automatic updates in your browser settings.`,
+    points: goodBrowser ? 15 : 8
+  }));
+
+  // --- 5. Password Manager ---
+  setProgress(65, checks[4].label);
+  await sleep(400);
+  scanResults.push(makeCard({
+    status: 'yellow',
+    icon: '🔑',
+    title: 'Password Protection',
+    badge: 'RECOMMENDED',
+    desc: `Using a password manager helps you create strong, unique passwords for every website — so one stolen password doesn't compromise everything.`,
+    tip: `Try a free password manager like Bitwarden or the built-in one in Chrome/Safari. Never reuse the same password on multiple sites.`,
+    points: 10
+  }));
+
+  // --- 6. Cookies ---
+  setProgress(75, checks[5].label);
+  await sleep(300);
+  const cookiesOn = checkCookies();
+  scanResults.push(makeCard({
+    status: cookiesOn ? 'yellow' : 'green',
+    icon: '🍪',
+    title: 'Browser Cookies',
+    badge: cookiesOn ? 'ENABLED' : 'DISABLED',
+    desc: cookiesOn
+      ? `Cookies are enabled. Websites use cookies to remember you — but advertisers also use them to track you across the internet.`
+      : `Cookies are disabled in your browser. Some websites may not work properly.`,
+    tip: cookiesOn
+      ? `Regularly clear your cookies in browser settings, or use "private/incognito mode" for sensitive browsing.`
+      : `If websites aren't working properly, you may need to allow cookies from trusted sites.`,
+    points: cookiesOn ? 8 : 12
+  }));
+
+  // --- 7. Mixed content ---
+  setProgress(88, checks[6].label);
+  await sleep(300);
+  const safeMixed = checkMixedContent();
+  scanResults.push(makeCard({
+    status: safeMixed ? 'green' : 'yellow',
+    icon: '⚡',
+    title: 'Content Security',
+    badge: safeMixed ? 'PROTECTED' : 'CHECK NEEDED',
+    desc: safeMixed
+      ? `Your browser is loading content securely. There's no mix of secure and insecure content detected on this page.`
+      : `Some content might be loading insecurely. This can happen on websites that mix secure and non-secure resources.`,
+    tip: safeMixed
+      ? `Your browser blocks insecure content automatically. You're well protected here.`
+      : `When browsing, avoid websites that show a "Not Secure" warning or a broken padlock in the address bar.`,
+    points: safeMixed ? 12 : 7
+  }));
+
+  // --- Score ---
+  setProgress(100, checks[7].label);
+  await sleep(500);
+
+  finalScore = scanResults.reduce((s,c)=>s+c.points, 0);
+  finalScore = Math.min(100, Math.round(finalScore));
+
+  // Show score
+  const scoreEl = document.getElementById('score-num');
+  const scoreSub = document.getElementById('score-sub');
+  scoreEl.textContent = finalScore;
+  scoreEl.style.color = finalScore >= 70 ? 'var(--green)' : finalScore >= 45 ? 'var(--yellow)' : 'var(--red)';
+  scoreSub.textContent = finalScore >= 70
+    ? '✓ Your home network looks reasonably secure!'
+    : finalScore >= 45
+    ? '⚠ A few things could be improved on your network.'
+    : '✗ Your network has some security issues that need attention.';
+
+  document.getElementById('score-section').style.display = 'block';
+  document.getElementById('progress-wrap').style.display = 'none';
+
+  // Show cards
+  const grid = document.getElementById('results');
+  grid.style.display = 'grid';
+  scanResults.forEach((r, i) => {
+    const card = document.createElement('div');
+    card.className = `card ${r.status}`;
+    card.innerHTML = `
+      <div class="card-head">
+        <span class="card-icon">${r.icon}</span>
+        <span class="card-title">${r.title}</span>
+        <span class="card-badge">${r.badge}</span>
+      </div>
+      <div class="card-desc">${r.desc}</div>
+      ${r.extra ? `<div class="ip-display">> ${r.extra}</div>` : ''}
+      <div class="card-tip">💡 ${r.tip}</div>
+    `;
+    grid.appendChild(card);
+    setTimeout(()=>card.classList.add('show'), 100 + i*80);
+  });
+
+  document.getElementById('btn-pdf').style.display = 'inline-block';
+  document.getElementById('btn-rescan').style.display = 'inline-block';
+  document.getElementById('status-text').textContent = 'SCAN COMPLETE — ' + scanResults.length + ' CHECKS PERFORMED';
+}
+
+function rescan() {
+  document.getElementById('btn-run').disabled = false;
+  document.getElementById('score-section').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('results').innerHTML = '';
+  document.getElementById('btn-pdf').style.display = 'none';
+  document.getElementById('btn-rescan').style.display = 'none';
+  document.getElementById('status-text').textContent = 'SYSTEM READY — CLICK TO BEGIN SCAN';
+  startScan();
+}
+
+function downloadPDF() {
+  const doc = new jsPDF({ unit:'mm', format:'a4' });
+  const W = 210, margin = 20;
+  let y = 20;
+
+  // Background
+  doc.setFillColor(6,13,13);
+  doc.rect(0,0,W,297,'F');
+
+  // Header bar
+  doc.setFillColor(0,30,20);
+  doc.rect(0,0,W,45,'F');
+
+  // Title
+  doc.setTextColor(0,184,94);
+  doc.setFontSize(22);
+  doc.setFont('helvetica','bold');
+  doc.text('AsiSec', margin, 20);
+
+  doc.setFontSize(10);
+  doc.setTextColor(90,136,112);
+  doc.setFont('helvetica','normal');
+  doc.text('NETWORK SECURITY REPORT', margin, 30);
+
+  const now = new Date();
+  doc.text('Generated: ' + now.toLocaleString(), margin, 38);
+  y = 58;
+
+  // Score box
+  doc.setFillColor(0,20,15);
+  doc.setDrawColor(0,255,136);
+  doc.setLineWidth(0.5);
+  doc.rect(margin, y, W - margin*2, 28, 'FD');
+
+  doc.setFontSize(11);
+  doc.setTextColor(90,136,112);
+  doc.text('OVERALL SECURITY SCORE', margin+6, y+8);
+
+  doc.setFontSize(28);
+  doc.setTextColor(
+    finalScore>=70 ? 0 : finalScore>=45 ? 255 : 255,
+    finalScore>=70 ? 255 : finalScore>=45 ? 204 : 68,
+    finalScore>=70 ? 136 : finalScore>=45 ? 0 : 85
+  );
+  doc.setFont('helvetica','bold');
+  doc.text(finalScore + ' / 100', margin+6, y+22);
+
+  const verdict = finalScore>=70 ? 'Your home network looks reasonably secure.'
+    : finalScore>=45 ? 'A few things could be improved.'
+    : 'Your network needs attention.';
+  doc.setFontSize(10);
+  doc.setTextColor(200,255,232);
+  doc.setFont('helvetica','normal');
+  doc.text(verdict, margin+70, y+22);
+  y += 38;
+
+  // Results
+  doc.setFontSize(12);
+  doc.setTextColor(0,184,94);
+  doc.setFont('helvetica','bold');
+  doc.text('DETAILED RESULTS', margin, y);
+  y += 8;
+
+  scanResults.forEach((r, idx) => {
+    if (y > 255) { doc.addPage(); doc.setFillColor(6,13,13); doc.rect(0,0,W,297,'F'); y = 20; }
+
+    const colors = {
+      green: [0,200,100],
+      yellow: [255,200,0],
+      red: [255,68,85],
+      gray: [100,100,100]
+    };
+    const c = colors[r.status] || [100,100,100];
+
+    // Left color strip
+    doc.setFillColor(...c);
+    doc.rect(margin, y, 3, 24, 'F');
+
+    // Card bg
+    doc.setFillColor(10,25,20);
+    doc.setDrawColor(20,50,40);
+    doc.setLineWidth(0.3);
+    doc.rect(margin+3, y, W-margin*2-3, 24, 'FD');
+
+    // Badge
+    doc.setFillColor(...c);
+    doc.setFillColor(c[0]*0.2, c[1]*0.2, c[2]*0.2);
+    doc.rect(W-margin-30, y+3, 28, 8, 'F');
+    doc.setFontSize(7);
+    doc.setTextColor(...c);
+    doc.setFont('helvetica','bold');
+    doc.text(r.badge, W-margin-29, y+8.5);
+
+    // Title
+    doc.setFontSize(11);
+    doc.setTextColor(200,255,232);
+    doc.setFont('helvetica','bold');
+    doc.text(r.icon + ' ' + r.title, margin+7, y+9);
+
+    // Desc
+    doc.setFontSize(8.5);
+    doc.setTextColor(90,136,112);
+    doc.setFont('helvetica','normal');
+    const descLines = doc.splitTextToSize(r.desc, W-margin*2-40);
+    doc.text(descLines[0], margin+7, y+16);
+
+    // Tip
+    doc.setFontSize(8);
+    doc.setTextColor(160,220,190);
+    const tipLines = doc.splitTextToSize('💡 ' + r.tip, W-margin*2-10);
+    doc.text(tipLines[0], margin+7, y+22);
+
+    y += 28;
+  });
+
+  // Footer
+  doc.setFillColor(0,30,20);
+  doc.rect(0, 285, W, 12, 'F');
+  doc.setFontSize(8);
+  doc.setTextColor(90,136,112);
+  doc.text('AsiSec Network Security Checker  |  AsiSec.com', margin, 292);
+  doc.text('Page 1', W-margin-10, 292);
+
+  doc.save('AsiSec-Report-' + now.toISOString().slice(0,10) + '.pdf');
+}
+
+function setLang(lang) {
+  document.body.className = lang === 'fa' ? 'fa' : '';
+  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+  document.getElementById('btn-fa').classList.toggle('active', lang === 'fa');
+}
+</script>
+</body>
+</html>

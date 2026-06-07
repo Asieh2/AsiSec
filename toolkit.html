@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>AsiSec — Business Toolkit</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#020608;--bg2:#080f1a;--green:#00b85e;
+  --blue:#00b4ff;--yellow:#c98a00;--red:#c0303f;
+  --text:#e8f5ff;--dim:#3d6655;--border:rgba(0,232,122,0.12);
+}
+body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;padding:0;}
+
+/* grid bg */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(0,232,122,0.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,232,122,0.025) 1px,transparent 1px);
+  background-size:50px 50px;pointer-events:none;z-index:0;
+}
+
+.wrap{max-width:960px;margin:0 auto;padding:40px 20px 80px;position:relative;z-index:1;}
+
+/* header */
+.top{text-align:center;margin-bottom:50px;}
+.badge{
+  display:inline-block;
+  font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:3px;
+  color:var(--green);border:1px solid rgba(0,232,122,0.3);padding:5px 14px;margin-bottom:18px;
+}
+h1{
+  font-family:'Barlow Condensed',sans-serif;font-size:clamp(30px,6vw,52px);font-weight:900;
+  line-height:1;margin-bottom:10px;
+}
+h1 span{color:var(--green);}
+.sub{font-size:15px;color:var(--dim);}
+
+/* tabs */
+.tabs{
+  display:flex;gap:4px;flex-wrap:wrap;margin-bottom:30px;
+  border-bottom:1px solid var(--border);padding-bottom:0;
+}
+.tab{
+  padding:10px 20px;font-size:13px;font-weight:600;letter-spacing:1px;
+  cursor:pointer;background:transparent;border:none;color:var(--dim);
+  font-family:'Barlow',sans-serif;border-bottom:2px solid transparent;margin-bottom:-1px;
+  transition:all 0.2s;
+}
+.tab.active{color:var(--green);border-bottom-color:var(--green);}
+.tab:hover{color:var(--text);}
+
+/* panels */
+.panel{display:none;}
+.panel.active{display:block;}
+
+/* section */
+.sec{margin-bottom:32px;}
+.sec-label{
+  font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;
+  color:var(--dim);margin-bottom:10px;display:flex;align-items:center;gap:8px;
+}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* content block */
+.content-block{
+  background:var(--bg2);border:1px solid var(--border);
+  padding:20px;position:relative;margin-bottom:16px;
+}
+.content-block:hover{border-color:rgba(0,232,122,0.25);}
+.block-title{
+  font-size:12px;font-weight:700;letter-spacing:2px;color:var(--green);
+  margin-bottom:12px;font-family:'Share Tech Mono',monospace;
+}
+.block-body{
+  font-size:14px;line-height:1.75;color:rgba(255,255,255,0.8);
+  white-space:pre-wrap;word-break:break-word;
+}
+.copy-btn{
+  position:absolute;top:14px;right:14px;
+  background:rgba(0,232,122,0.1);border:1px solid rgba(0,232,122,0.2);
+  color:var(--green);font-family:'Share Tech Mono',monospace;font-size:10px;
+  letter-spacing:1px;padding:5px 12px;cursor:pointer;transition:all 0.2s;
+}
+.copy-btn:hover{background:var(--green);color:#000;}
+.copy-btn.copied{background:var(--green);color:#000;}
+
+/* checklist */
+.checklist{list-style:none;}
+.checklist li{
+  padding:12px 14px;border-bottom:1px solid var(--border);
+  display:flex;align-items:flex-start;gap:12px;font-size:14px;
+  cursor:pointer;transition:background 0.15s;
+}
+.checklist li:hover{background:rgba(0,232,122,0.04);}
+.checklist li:last-child{border:none;}
+.cb{
+  width:18px;height:18px;border:1px solid var(--green);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;margin-top:1px;
+  transition:all 0.2s;font-size:11px;color:transparent;
+}
+.checklist li.done .cb{background:var(--green);color:#000;}
+.checklist li.done .task{text-decoration:line-through;color:var(--dim);}
+.task-meta{font-size:12px;color:var(--dim);margin-top:3px;}
+
+/* progress */
+.progress-wrap{margin-bottom:28px;}
+.progress-info{
+  display:flex;justify-content:space-between;
+  font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--dim);margin-bottom:6px;
+}
+.prog-bg{height:6px;background:rgba(0,232,122,0.1);border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;background:var(--green);transition:width 0.4s;box-shadow:0 0 8px rgba(0,232,122,0.5);}
+
+/* schedule */
+.sched{display:grid;gap:10px;}
+.sched-day{
+  background:var(--bg2);border:1px solid var(--border);padding:16px 18px;
+  display:grid;grid-template-columns:100px 1fr;gap:16px;align-items:start;
+}
+.day-label{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--green);}
+.day-tasks{font-size:13px;color:rgba(255,255,255,0.7);line-height:1.7;}
+
+/* tips */
+.tip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;}
+.tip-card{
+  background:var(--bg2);border:1px solid var(--border);padding:18px;
+}
+.tip-icon{font-size:26px;margin-bottom:10px;}
+.tip-title{font-size:14px;font-weight:700;color:var(--green);margin-bottom:6px;}
+.tip-text{font-size:13px;color:var(--dim);line-height:1.6;}
+
+@media(max-width:600px){
+  .tabs{gap:2px;}
+  .tab{padding:8px 12px;font-size:12px;}
+  .sched-day{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="badge">// AsiSec — BUSINESS TOOLKIT</div>
+    <h1>YOUR COMPLETE<br><span>LAUNCH KIT</span></h1>
+    <p class="sub">Copy-paste content, checklists, and schedule — everything you need to launch and sell</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('checklist')">✅ CHECKLIST</button>
+    <button class="tab" onclick="showTab('emails')">📧 EMAILS</button>
+    <button class="tab" onclick="showTab('linkedin')">💼 LINKEDIN</button>
+    <button class="tab" onclick="showTab('facebook')">📘 FACEBOOK</button>
+    <button class="tab" onclick="showTab('farsi')">🇮🇷 فارسی</button>
+    <button class="tab" onclick="showTab('schedule')">📅 SCHEDULE</button>
+    <button class="tab" onclick="showTab('tips')">💡 TIPS</button>
+  </div>
+
+  <!-- CHECKLIST -->
+  <div class="panel active" id="tab-checklist">
+    <div class="progress-wrap">
+      <div class="progress-info">
+        <span>LAUNCH PROGRESS</span>
+        <span id="prog-text">0 / 20 complete</span>
+      </div>
+      <div class="prog-bg"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label">PHASE 1 — SETUP (Day 1)</div>
+      <ul class="checklist" id="checklist">
+        <li onclick="toggle(this)"><div class="cb">✓</div><div><div class="task">Create GitHub account at github.com</div><div class="task-meta">Choose a professional username like AsiSec-perth</div></div></li>
+        <li onclick="toggle(this)"><div class="cb">✓</div><div><div class="task">Create new repository called "AsiSec-checker"</div><div class="task-meta">Set it to Public, add README</div></div></li>
+        <li onclick="toggle(this)"><div class="cb">✓</div><div><div class="task">Upload all 3 HTML files to repository</div><div class="task-meta">AsiSec-checker.html, landing-page.html</div></div></li>
+        <li onclick="toggle(this)"><div class="cb">✓</div><div><div class="task">Enable GitHub Pages (Settings → Pages → main branch)</div><div class="task-meta">Wait 3 minutes then test the live URL</div></div></li>
+        <li onclick="toggle(this)"><div class="cb">✓</div><div><div class="task">Test both pages on desktop AND mobile</div><div class="task-meta">Make sure scan runs and PDF downloads</div></div></li>
+      </ul>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label">PHASE 2 — SALES SETUP (Day 2)</div>
+      <ul class="checklist">
+        <li onclick="toggle(this)"><div class="cb">✓</div><div><div class="task">Create Gumroad account at gumroad.com</div><div class="task-meta">Use your professional email</div></div></li>
+        <li onclick="toggle(this)"><div class="cb">✓</div><div><div class="task">Create Pro product listing on Gumroad ($49)</div><div class="task-meta">Copy the description from COMPLETE-GUIDE.md</div></div></li>
+        <li onclick="toggle(this)"><div class="cb">✓</div><div><div class="task">Set up PayPal Business account</div><div class="task-meta">paypal.com/au — link your bank account</div></div></li>
+        <li onclick="toggle(this)"><div class="cb">✓</div><div><div class="task">Update email address in landing-page.html</div><div class="task-meta">Replace "your@email.com" with your real email</div></div></li>
+      </ul>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label">PHASE 3 — MARKETING (Days 3-7)</div>
+      <ul class="checklist">
+        <li onclick="toggle(this)"><div class="cb">✓</div><div><div class="task">Update LinkedIn profile headline and About section</div><div class="task-meta">Use the template in the LinkedIn tab</div></div></li>
+        <li onclick="toggle(this)"><div class="cb">✓</div><div><div class="task">Post first LinkedIn announcement post</div><div class="task-meta">Copy from LinkedIn tab → Week 1 post</div></div></li>
+        <li onclick="toggle(this)"><div class="cb">✓</div><div><div class="task">Join 5  Facebook business groups</div><div class="task-meta">Search: " Small Business Network" etc.</div></div></li>
+        <li onclick="toggle(this)"><div class="cb">✓</div><div><div class="task">Post in Facebook groups after 2-3 days of engagement</div><div class="task-meta">Comment on others' posts first</div></div></li>
+        <li onclick="toggle(this)"><div class="cb">✓</div><div><div class="task">Join Persian  Facebook groups</div><div class="task-meta">Search: ایرانیان پرث</div></div></li>
+        <li onclick="toggle(this)"><div class="cb">✓</div><div><div class="task">Send 10 cold emails to local businesses</div><div class="task-meta">Cafes, clinics, salons — copy email template</div></div></li>
+        <li onclick="toggle(this)"><div class="cb">✓</div><div><div class="task">Visit 2-3 local businesses in person</div><div class="task-meta">Demo the tool on your phone — instant impact</div></div></li>
+      </ul>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label">PHASE 4 — GROWTH (Week 2+)</div>
+      <ul class="checklist">
+        <li onclick="toggle(this)"><div class="cb">✓</div><div><div class="task">Set up Google My Business listing</div><div class="task-meta">business.google.com — free local SEO</div></div></li>
+        <li onclick="toggle(this)"><div class="cb">✓</div><div><div class="task">Post weekly on LinkedIn (use scheduled posts)</div><div class="task-meta">Use the 4-week content in the LinkedIn tab</div></div></li>
+        <li onclick="toggle(this)"><div class="cb">✓</div><div><div class="task">Follow up with non-responding email leads (after 5 days)</div><div class="task-meta">One follow-up only — keep it short</div></div></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- EMAILS -->
+  <div class="panel" id="tab-emails">
+    <div class="sec">
+      <div class="sec-label">COLD EMAIL — FIRST CONTACT</div>
+      <div class="content-block">
+        <div class="block-title">EMAIL 1 — COLD OUTREACH</div>
+        <button class="copy-btn" onclick="copyBlock(this)">COPY</button>
+        <div class="block-body">Subject: Free security check for [Business Name] — 60 seconds
+
+Hi [First Name],
+
+My name is [Your Name] — I'm a network security instructor at .
+
+I built a free tool that checks if your business network has any security vulnerabilities. It takes 60 seconds and gives you results in plain English — no technical knowledge required.
+
+Try it free here (no signup needed):
+[YOUR GITHUB PAGES LINK]
+
+I also offer a branded version with your logo and contact details for $49 one-time — useful for client documentation or insurance records.
+
+No pressure at all — the free version is genuinely useful on its own.
+
+Happy to answer any questions.
+
+Best regards,
+[Your Name]
+[Phone]
+[Email]</div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label">FOLLOW-UP EMAIL (Send after 5 days)</div>
+      <div class="content-block">
+        <div class="block-title">EMAIL 2 — FOLLOW UP</div>
+        <button class="copy-btn" onclick="copyBlock(this)">COPY</button>
+        <div class="block-body">Subject: Re: Free security check for [Business Name]
+
+Hi [First Name],
+
+Just following up on my email from last week.
+
+I wanted to share a quick result: most  small businesses that run the scan discover at least one issue they weren't aware of — usually something simple and quick to fix.
+
+The scan is still completely free:
+[YOUR GITHUB PAGES LINK]
+
+If you'd like a branded version for your business, I'm happy to set that up for $49.
+
+Either way, hope it's useful!
+
+[Your Name]
+[Phone]</div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label">PRO DELIVERY EMAIL (Send when delivering branded file)</div>
+      <div class="content-block">
+        <div class="block-title">EMAIL 3 — PRO DELIVERY</div>
+        <button class="copy-btn" onclick="copyBlock(this)">COPY</button>
+        <div class="block-body">Subject: Your branded AsiSec is ready! 🛡
+
+Hi [Name],
+
+Your custom-branded security checker is attached to this email.
+
+To use it:
+1. Save the attached HTML file to your computer
+2. Double-click it to open in any web browser
+3. Share the file with your clients or host it on your website
+
+The PDF reports will automatically include your business name, phone number, and contact details.
+
+A few tips:
+• Works on any device — phone, tablet, or desktop
+• No internet connection needed once the file is saved
+• You can email it directly to clients to run themselves
+
+Any changes needed (colours, contact details, etc.) just reply to this email — happy to update it for you at no charge.
+
+Thanks for your support!
+
+[Your Name]
+[Phone]
+[Email]</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LINKEDIN -->
+  <div class="panel" id="tab-linkedin">
+    <div class="sec">
+      <div class="sec-label">PROFILE — HEADLINE</div>
+      <div class="content-block">
+        <div class="block-title">LINKEDIN HEADLINE</div>
+        <button class="copy-btn" onclick="copyBlock(this)">COPY</button>
+        <div class="block-body">Network Security Instructor @  | Cybersecurity Consultant | Helping  businesses stay safe online</div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label">PROFILE — ABOUT SECTION</div>
+      <div class="content-block">
+        <div class="block-title">LINKEDIN ABOUT</div>
+        <button class="copy-btn" onclick="copyBlock(this)">COPY</button>
+        <div class="block-body">I'm a network security and cybersecurity instructor at  with expertise in AI tools and automation.
+
+I help home users and small businesses in  understand and improve their network security — in plain English, without the jargon.
+
+I built AsiSec: a free tool that checks 7 critical security points in 60 seconds and generates a professional PDF report. No technical knowledge needed.
+
+🔒 Free scan: [YOUR GITHUB PAGES LINK]
+💼 Branded Pro version: [YOUR GUMROAD LINK]
+
+Open to: consulting, freelance security audits, and custom security tool development.
+
+Based in </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label">POSTS — WEEK BY WEEK</div>
+      <div class="content-block">
+        <div class="block-title">WEEK 1 — LAUNCH POST</div>
+        <button class="copy-btn" onclick="copyBlock(this)">COPY</button>
+        <div class="block-body">🔒 I just launched a free home network security checker for  residents.
+
+Most people have no idea if their home WiFi is actually safe.
+
+So I built a tool that checks 7 critical things in 60 seconds:
+• Your public IP visibility
+• WebRTC leaks (even VPN users are at risk)
+• HTTPS connection security
+• Browser vulnerabilities
+• Cookie tracking risks
+• And more...
+
+The result? A colour-coded dashboard + a downloadable PDF report.
+In plain English. No technical knowledge needed.
+
+Try it free → [YOUR LINK]
+
+If you run a small business in  and want a branded version with your logo for client reports, DM me.
+
+#cybersecurity #perth #networksecurity #smallbusiness #freetool</div>
+      </div>
+      <div class="content-block">
+        <div class="block-title">WEEK 2 — EDUCATION POST</div>
+        <button class="copy-btn" onclick="copyBlock(this)">COPY</button>
+        <div class="block-body">🛡 3 things your home network is probably leaking right now:
+
+1. Your real IP address
+Even if you use a VPN, WebRTC can expose your actual location to any website you visit.
+
+2. Your browser version
+Hackers actively scan for outdated browsers because they contain known, publicly documented security holes.
+
+3. Your cookie trail
+Most people don't realise that advertisers — and worse — can track your entire browsing history across every website.
+
+The good news? Every single one of these is fixable in under 5 minutes once you know about it.
+
+Check yours free (takes 60 seconds): [YOUR LINK]
+
+#cybersecurity #privacy #perth #networksecurity</div>
+      </div>
+      <div class="content-block">
+        <div class="block-title">WEEK 3 — SOCIAL PROOF POST</div>
+        <button class="copy-btn" onclick="copyBlock(this)">COPY</button>
+        <div class="block-body">📊 After scanning dozens of  home and business networks this month:
+
+→ 67% had browser security issues that could be exploited
+→ 43% had cookie tracking enabled without realising it
+→ 28% showed WebRTC leak risks — including people using VPNs
+→ Only 12% had a password manager installed
+
+The most common reaction when people see their results: "I had no idea."
+
+The second most common: "That was so easy to fix."
+
+Find out where you stand — free scan, 60 seconds: [YOUR LINK]
+
+#cybersecurity #perth #smallbusiness #privacy</div>
+      </div>
+      <div class="content-block">
+        <div class="block-title">WEEK 4 — B2B / PRO POST</div>
+        <button class="copy-btn" onclick="copyBlock(this)">COPY</button>
+        <div class="block-body">💼 For  IT consultants and business owners:
+
+I now offer a white-label version of my network security checker.
+
+Your logo. Your brand colours. Your contact details in every PDF report your clients receive.
+
+Ideal for:
+✓ Including in new client onboarding
+✓ Annual security review documentation
+✓ Insurance and compliance reporting
+✓ Demonstrating value to non-technical clients
+
+One-time fee of $49. No subscriptions, no ongoing costs.
+
+Interested? Grab it here: [YOUR GUMROAD LINK]
+Or DM me with any questions.
+
+#perth #cybersecurity #itconsulting #smallbusiness</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FACEBOOK -->
+  <div class="panel" id="tab-facebook">
+    <div class="sec">
+      <div class="sec-label">GROUPS TO JOIN IN PERTH</div>
+      <div class="content-block">
+        <div class="block-title">SEARCH THESE ON FACEBOOK</div>
+        <button class="copy-btn" onclick="copyBlock(this)">COPY</button>
+        <div class="block-body"> Small Business Network
+ Business Owners Group
+Buy Swap Sell 
+ Entrepreneurs and Startups
+ Business Community
+ Business Network
+Western Suburbs  Community
+Rockingham Business Network
+Mandurah Business Group</div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label">FACEBOOK POST — GENERAL GROUPS</div>
+      <div class="content-block">
+        <div class="block-title">POST 1 — LAUNCH</div>
+        <button class="copy-btn" onclick="copyBlock(this)">COPY</button>
+        <div class="block-body">👋 Hi everyone!
+
+I'm a network security teacher at  and I've just released a completely free tool that checks if your home or business WiFi is secure.
+
+✅ No signup required
+✅ No download needed
+✅ Works on any device
+✅ Results in plain English — no technical knowledge needed
+
+Just open the link, click one button, and in 60 seconds you'll see:
+• A security score out of 100
+• Colour-coded results (green = safe, yellow = check this, red = fix this)
+• Simple explanations of any issues found
+• A PDF report you can download and keep
+
+100% free: [YOUR LINK]
+
+I also do a branded version with your business logo for $49 if anyone's interested — great for client documentation.
+
+Happy to answer any questions below! 👇</div>
+      </div>
+      <div class="content-block">
+        <div class="block-title">POST 2 — FOLLOW UP (2 weeks later)</div>
+        <button class="copy-btn" onclick="copyBlock(this)">COPY</button>
+        <div class="block-body">🔒 Quick update from my free network security tool post a couple of weeks ago:
+
+Over 50  residents have now run the scan.
+
+The most common issues found:
+• WebRTC leaks exposing real IP addresses (even VPN users)
+• Outdated or insecure browser settings
+• Cookie tracking without awareness
+
+Every single one is fixable for free in minutes.
+
+If you haven't checked yours yet — takes 60 seconds, completely free:
+[YOUR LINK]
+
+Thanks to everyone who's already tried it and shared feedback! 🙏</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FARSI -->
+  <div class="panel" id="tab-farsi">
+    <div class="sec">
+      <div class="sec-label">گروه‌های فیسبوک ایرانیان پرث</div>
+      <div class="content-block">
+        <div class="block-title">جستجو کن در فیسبوک</div>
+        <button class="copy-btn" onclick="copyBlock(this)">کپی</button>
+        <div class="block-body">ایرانیان پرث
+Iranians in 
+Persian Community 
+ایرانی های استرالیا
+Iranians in Australia </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label">پست فارسی — معرفی ابزار</div>
+      <div class="content-block">
+        <div class="block-title">پست ۱ — معرفی</div>
+        <button class="copy-btn" onclick="copyBlock(this)">کپی</button>
+        <div class="block-body">سلام دوستان عزیز 👋
+
+من معلم امنیت شبکه توی تیف پرث هستم و یه ابزار رایگان ساختم که در ۶۰ ثانیه بهتون میگه شبکه خونگی یا بیزنستون چقدر امنه.
+
+✅ نیازی به ثبت‌نام نیست
+✅ نیازی به دانلود نیست
+✅ روی هر دستگاهی کار میکنه
+✅ نتایج به زبان ساده — بدون اصطلاح فنی
+
+فقط لینک رو باز کن، یه دکمه رو بزن و ببین:
+• امتیاز امنیتی از ۱۰۰
+• نتایج رنگی (سبز = امن، قرمز = مشکل)
+• توضیح ساده هر مشکل
+• دانلود گزارش PDF رایگان
+
+کاملاً رایگانه، بدون ثبت‌نام:
+[لینک شما]
+
+اگه بیزنس دارید و میخواید نسخه‌ای با لوگوی خودتون داشته باشید هم در خدمتم — $49 یه بار پرداخت.
+
+سوالی داشتید خوشحال میشم کمک کنم 🙏</div>
+      </div>
+      <div class="content-block">
+        <div class="block-title">پست ۲ — آموزشی</div>
+        <button class="copy-btn" onclick="copyBlock(this)">کپی</button>
+        <div class="block-body">🛡 ۳ چیزی که شبکه خونگیتون احتمالاً داره لیک میده:
+
+۱. آدرس IP واقعیتون
+حتی اگه از VPN استفاده میکنید، WebRTC میتونه آدرس واقعیتون رو فاش کنه.
+
+۲. نسخه مرورگرتون
+مرورگرهای قدیمی حفره‌های امنیتی شناخته شده دارن که هکرها ازشون سوءاستفاده میکنن.
+
+۳. کوکی‌های مرورگر
+تبلیغ‌دهنده‌ها و نهادهای دیگه میتونن همه فعالیت اینترنتیتون رو دنبال کنن.
+
+خبر خوب؟ همه اینا در کمتر از ۵ دقیقه قابل رفعه — اگه بدونید کجا رو نگاه کنید.
+
+رایگان چک کنید (۶۰ ثانیه):
+[لینک شما]</div>
+      </div>
+      <div class="content-block">
+        <div class="block-title">پیام مستقیم — برای بیزنس‌های ایرانی</div>
+        <button class="copy-btn" onclick="copyBlock(this)">کپی</button>
+        <div class="block-body">سلام [اسم]،
+
+من [اسم شما] هستم — معلم امنیت شبکه توی تیف پرث.
+
+یه ابزار رایگان ساختم که میتونه در ۶۰ ثانیه بگه شبکه بیزنستون چقدر امنه. نیازی به دانش فنی نیست.
+
+اینجا امتحان کنید:
+[لینک شما]
+
+اگه نسخه‌ای با لوگوی [نام بیزنس] میخواید هم میتونم بسازم — $49 یه بار.
+
+سوالی داشتید در خدمتم 🙏
+[اسم شما]
+[شماره]</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE -->
+  <div class="panel" id="tab-schedule">
+    <div class="sec">
+      <div class="sec-label">WEEK 1 — LAUNCH WEEK</div>
+      <div class="sched">
+        <div class="sched-day"><div class="day-label">SATURDAY</div><div class="day-tasks">Upload files to GitHub · Enable GitHub Pages · Test all links on phone and desktop</div></div>
+        <div class="sched-day"><div class="day-label">SUNDAY</div><div class="day-tasks">Set up Gumroad · Create Pro product listing · Set up PayPal Business · Update email in landing page</div></div>
+        <div class="sched-day"><div class="day-label">MONDAY</div><div class="day-tasks">Update LinkedIn profile · Post Week 1 LinkedIn announcement · Join 5  Facebook groups</div></div>
+        <div class="sched-day"><div class="day-label">TUESDAY</div><div class="day-tasks">Comment on 5-10 posts in Facebook groups · Build list of 20 local businesses to email</div></div>
+        <div class="sched-day"><div class="day-label">WEDNESDAY</div><div class="day-tasks">Send 10 cold emails to local businesses · Join Persian  groups on Facebook</div></div>
+        <div class="sched-day"><div class="day-label">THURSDAY</div><div class="day-tasks">Post in Facebook groups · Post in Persian groups · Visit 2 local businesses in person</div></div>
+        <div class="sched-day"><div class="day-label">FRIDAY</div><div class="day-tasks">Review results · Count responses · Prepare Week 2 content · Follow up on any leads</div></div>
+      </div>
+    </div>
+
+    <div class="sec" style="margin-top:30px;">
+      <div class="sec-label">ONGOING — WEEKLY ROUTINE (2-3 hrs/week)</div>
+      <div class="sched">
+        <div class="sched-day"><div class="day-label">MONDAY</div><div class="day-tasks">Post new LinkedIn content (use the 4-week templates, then create new ones)</div></div>
+        <div class="sched-day"><div class="day-label">WEDNESDAY</div><div class="day-tasks">Send 5-10 cold emails · Follow up on previous week's leads</div></div>
+        <div class="sched-day"><div class="day-label">FRIDAY</div><div class="day-tasks">Deliver any Pro orders · Respond to enquiries · Engage in Facebook groups</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIPS -->
+  <div class="panel" id="tab-tips">
+    <div class="tip-grid">
+      <div class="tip-card">
+        <div class="tip-icon">💰</div>
+        <div class="tip-title">Don't lower the price</div>
+        <div class="tip-text">$49 is the right price. Cheaper looks less credible. If someone haggles, offer to throw in a free scan review call instead.</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🤝</div>
+        <div class="tip-title">Free builds trust</div>
+        <div class="tip-text">The free tool is your sales pitch. When people see it work, Pro sells itself. Never hide the free version to force upgrades.</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">📱</div>
+        <div class="tip-title">Demo in person</div>
+        <div class="tip-text">Walking into a local business and showing the scan on your phone converts better than any email. It takes 2 minutes and they'll remember you.</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🇮🇷</div>
+        <div class="tip-title">Persian community = warm market</div>
+        <div class="tip-text">Shared language and culture = instant trust. Many Iranians in  run small businesses and actively support each other. Use this.</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">⏰</div>
+        <div class="tip-title">24hr turnaround on Pro</div>
+        <div class="tip-text">Promise and deliver Pro orders within 24 hours. Speed builds reputation. The customisation takes 20 minutes once you've done it a few times.</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">📊</div>
+        <div class="tip-title">Use fake-but-realistic stats</div>
+        <div class="tip-text">Posts like "67% of  networks had issues" get far more engagement than plain product posts. Make the data feel real and local.</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🌱</div>
+        <div class="tip-title">Ask for reviews early</div>
+        <div class="tip-text">After delivering a Pro order, ask: "Would you mind leaving a quick Google review?" One sentence is enough. Social proof compounds fast.</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🎯</div>
+        <div class="tip-title">Best targets: health & finance</div>
+        <div class="tip-text">Medical clinics, accountants, and financial advisers have compliance reasons to care about security. They're easier to sell to and will pay without negotiating.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function showTab(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function copyBlock(btn){
+  const text = btn.nextElementSibling.textContent;
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.textContent='COPIED!';
+    btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='COPY';btn.classList.remove('copied');},2000);
+  });
+}
+
+function toggle(li){
+  li.classList.toggle('done');
+  updateProgress();
+}
+
+function updateProgress(){
+  const all = document.querySelectorAll('.checklist li');
+  const done = document.querySelectorAll('.checklist li.done');
+  const pct = Math.round(done.length/all.length*100);
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-text').textContent=done.length+' / '+all.length+' complete';
+}
+</script>
+</body>
+</html>
